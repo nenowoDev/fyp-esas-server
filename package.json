@@ -1,0 +1,20 @@
+{
+    "name": "sdary-vps-server",
+    "version": "1.0.0",
+    "description": "SDARY VPS — GPS WebSocket relay + HLS stream lifecycle manager",
+    "main": "src/index.js",
+    "type": "module",
+    "scripts": {
+        "start": "node src/index.js",
+        "dev": "node --watch src/index.js"
+    },
+    "dependencies": {
+        "fastify": "^4.27.0",
+        "ws": "^8.17.0",
+        "firebase-admin": "^12.1.0",
+        "googleapis": "^140.0.0",
+        "dotenv": "^16.4.5",
+        "pino": "^9.1.0",
+        "pino-pretty": "^11.0.0"
+    }
+}
