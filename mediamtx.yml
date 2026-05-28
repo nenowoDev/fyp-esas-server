@@ -1,0 +1,46 @@
+# mediamtx.yml
+# REST API on 9997, RTMP ingest on 1935, HLS output on 8888
+# Stream key == rideId (set by Flutter app via /stream/start response)
+
+logLevel: info
+logDestinations: [stdout]
+
+# ── REST API MANAGEMENT ENGINE ───────────────────────────────────────────────
+# Enables the internal HTTP REST control framework so the Node.js app can
+# programmatically modify, query, and monitor active video pathways.
+api: yes
+apiAddress: :9997
+
+# ── RTMP (driver pushes camera feed here) ────────────────────────────────────
+rtmp: yes
+rtmpAddress: :1935
+
+# ── RTSP — internal only, FFmpeg reads from here to push to YouTube ──────────
+rtsp: yes
+rtspAddress: :8554
+
+# ── HLS (guardians pull .m3u8 from nginx /live/{rideId}/index.m3u8) ──────────
+hls: yes
+hlsAddress: :8888
+
+# How many segments to keep in the playlist (each ~2 s = ~20 s buffer)
+hlsSegmentCount: 10
+hlsSegmentDuration: 2s
+
+# ── Paths — accept any stream key without pre-registration ───────────────────
+paths:
+  all:
+    # No authentication at RTMP level — the Node.js server validates before
+    # providing the RTMP URL, so only legitimate drivers receive it.
+    source: publisher
+    record: false
+
+authMethod: internal
+authInternalUsers:
+  - user: any
+    pass: 
+    ips: []
+    permissions:
+      - action: api
+      - action: publish  
+      - action: read     

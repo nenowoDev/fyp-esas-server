@@ -1,0 +1,64 @@
+services:
+
+  # ── Node.js app ─────────────────────────────────────────────────────────────
+  sdary-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sdary-app
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - .env
+    environment:
+      FIREBASE_SERVICE_ACCOUNT_PATH: /run/secrets/firebase_sa
+    secrets:
+      - firebase_sa
+    # ── 🕒 FIX CLOCK DRIFT: MOUNT HOST TIME SYSTEM ──
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    depends_on:
+      - sdary-mediamtx
+    networks:
+      - sdary-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+  # ── mediamtx + FFmpeg ────────────────────────────────────────────────────────
+  sdary-mediamtx:
+    image: bluenviron/mediamtx:latest-ffmpeg
+    container_name: sdary-mediamtx
+    restart: unless-stopped
+    ports:
+      - "1935:1935"
+      - "127.0.0.1:8888:8888"
+      - "127.0.0.1:9997:9997"
+    expose:
+      - "8554"
+    # ── 🕒 TIME FIX REPLICATED HERE FOR FFMPEG TS SEGMENTS ──
+    volumes:
+      - ./mediamtx.yml:/mediamtx.yml:ro
+      - /etc/localtime:/etc/localtime:ro
+      - /etc/timezone:/etc/timezone:ro
+    networks:
+      - sdary-net
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+# ── Docker secrets ─────────────────────────────────────────────────────────────
+secrets:
+  firebase_sa:
+    file: ./secrets/firebase-service-account.json
+
+# ── Network ────────────────────────────────────────────────────────────────────
+networks:
+  sdary-net:
+    driver: bridge
