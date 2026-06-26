@@ -1,4 +1,4 @@
-# SDARY VPS Server
+# ESAS Server
 
 Node.js server handling GPS WebSocket relay and HLS stream lifecycle for the SDARY ride-pooling app.
 
@@ -34,8 +34,6 @@ Download from Firebase Console → Project Settings → Service Accounts → Gen
 mkdir -p secrets
 mv ~/your-key.json secrets/firebase-service-account.json
 ```
-
-**Never commit `secrets/`.** Add it to `.gitignore`.
 
 ### 3. TLS certificate (required for `.dev` domains and WSS)
 
